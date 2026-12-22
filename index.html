@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Draai aan ons kerstrad</title>
+<meta name="claude:search" content="Een kerstrad in het Nederlands waar je zelf aan draait om een wens voor kerst en het nieuwe jaar te krijgen. Met een gezinsfoto, sneeuw en warme kerstkleuren. Een rad van fortuin met feestwensen.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(circle at 50% 35%,#8a1430,#3a0a17 55%,#1c0410);color:#fff6e8;font-family:Georgia,"Times New Roman",serif;text-align:center;padding:24px 16px 40px;overflow-x:hidden}
+h1{color:#f2c14e;font-size:clamp(34px,9vw,54px);line-height:1.1}
+p.intro{margin-top:8px;font-size:18px}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;max-width:560px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){#snow{display:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+<h1>Wij wensen je…</h1>
+<p class="intro">Draai aan het rad en lees je kerstwens!</p>
+
+<style>
+.stage{position:relative;width:min(100%,520px,78vh);margin:20px auto 0;aspect-ratio:1}
+#wheel{width:100%;height:100%;border-radius:50%;cursor:grab;touch-action:none;filter:drop-shadow(0 14px 24px #0008)}
+#wheel text{font-size:19px}
+.pin{position:absolute;top:-14px;left:50%;margin-left:-15px;width:30px;filter:drop-shadow(0 3px 3px #0008)}
+#spin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26%;aspect-ratio:1;border-radius:50%;border:5px solid #f2c14e;background:#fff6e8;color:#7a0f24;font:bold clamp(18px,5vw,26px) Georgia,serif;cursor:pointer;box-shadow:0 4px 16px #0009}
+#spin:disabled{cursor:default;opacity:.85}
+#spin:focus-visible{outline:4px solid #fff;outline-offset:3px}
+</style>
+<div class="stage">
+<svg id="wheel" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
+<svg class="pin" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 46L3 8Q20-4 37 8Z" fill="#f2c14e" stroke="#1c0410" stroke-width="3"/></svg>
+<button id="spin" type="button">Draai!</button>
+</div>
+
+<style>
+#result{position:fixed;inset:0;z-index:5;background:#1c0410f2;overflow:auto;display:flex;padding:20px}
+#result[hidden],#result [hidden]{display:none}
+.card{margin:auto;width:min(100%,560px);animation:in .5s ease}
+@keyframes in{from{opacity:0;transform:scale(.8)}}
+.card .kop{color:#f2c14e;font-size:30px}
+.card .icoon{font-size:76px;margin:14px 0}
+#wens{font-size:clamp(28px,8vw,40px);line-height:1.3}
+.card img{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain;margin-top:16px}
+.card .groet{margin-top:16px;color:#f2c14e;font-size:28px;line-height:1.3}
+.card button{margin-top:24px;padding:14px 30px;border:0;border-radius:40px;background:#f2c14e;color:#3a0a17;font:bold 20px Georgia,serif;cursor:pointer}
+</style>
+<div id="result" role="dialog" aria-modal="true" aria-live="polite" hidden>
+<div class="card" id="stap1"><p class="kop">Wij wensen je…</p><p class="icoon" id="icoon"></p><p id="wens"></p><button type="button" id="verder">Verder ➜</button></div>
+<div class="card" id="stap2" hidden><p class="kop">Fijne feestdagen!</p><img src="gezin.jpg" width="1400" height="1120" alt="Familie Spijkers op een feestelijke trap"><p class="groet">Groetjes van familie Spijkers 🎄</p><button type="button" id="weer">Nog eens draaien</button></div>
+</div>
+</main>
+
+<script>
+const WISHES=[["🏦", "Een bankrekening zonder bodem."], ["🕊️", "Een kerst zonder schoonfamiliedrama."], ["🧊", "Een koelkast die zichzelf vult."], ["😎", "Een jaar zonder maandagen."], ["💪", "Een sixpack zonder sporten."], ["🎅", "Een kerstman met een creditcard."], ["🏝️", "Een vakantie die nooit eindigt."], ["🥴", "Een kater zonder alcohol."], ["🍰", "Een leven zonder calorieën."], ["🧹", "Een schoon huis zonder zelf te poetsen."], ["💑", "Een partner die altijd gelijk geeft."], ["💼", "Een baas die je salaris verdubbelt."], ["🎄", "Een kerstboom die zichzelf optuigt."], ["🎟️", "Een loterijticket met de hoofdprijs."], ["👗", "Een garderobe zonder prijskaartjes."], ["🍷", "Een jaar vol wijn en weinig gezeur."], ["📺", "Een afstandsbediening voor je familie."], ["🛒", "Een boodschappenkar die gratis afrekent."], ["🚪", "Een kerst zonder verplichte bezoekjes."], ["👨‍🍳", "Een privéchef voor de rest van je leven."], ["🍫", "Een buik die nooit dikker wordt van chocolade."], ["🧺", "Een wasmand die zichzelf leegt."], ["🏡", "Een vakantiehuis met butler."], ["💳", "Een pinpas die nooit geweigerd wordt."], ["🤐", "Een schoonmoeder met een mute-knop."], ["🥂", "Een leven waarin de wijn altijd koud staat."], ["🎁", "Een kerstcadeau dat niet geruild hoeft te worden."], ["🎯", "Een jaar zonder goede voornemens."], ["👛", "Een portemonnee die nooit leeg raakt."], ["🛍️", "Een kerst met veel cadeaus en nul verplichtingen."], ["✨", "Een magische kerst, zelfs wanneer de volgende creditcardrekening op de mat valt."], ["🥃", "Genoeg rum in je kerstdrankje om de hele kerstperiode door te komen!"], ["🏷️", "Overal uitverkoop en kortingsbonnen tijdens het kerstshoppen!"], ["❤️", "Een hart vol liefde en een leven vol geluk."], ["🍀", "1000 kleine geluksmomentjes."], ["📸", "Een jaar vol liefde, lachen en mooie herinneringen."], ["🌠", "Dat al je mooiste dromen uitkomen."], ["🌟", "Mensen om je heen die je iedere dag laten stralen. 🎄"], ["🍇", "Dat er heel veel wijn is!"]];
+const N=WISHES.length,STEP=360/N,COL=["#a3182f","#1f6b4a","#fff6e8"];
+const svg=document.getElementById("wheel"),btn=document.getElementById("spin"),res=document.getElementById("result");
+const pt=(a,r)=>[r*Math.sin(a*Math.PI/180),-r*Math.cos(a*Math.PI/180)].map(v=>v.toFixed(2)).join(" ");
+let h='<circle r="199" fill="#f2c14e"/><g id="rot">';
+WISHES.forEach(([n],i)=>{const a=i*STEP,c=COL[i%3];
+h+=`<path d="M0 0L${pt(a-STEP/2,188)}A188 188 0 0 1 ${pt(a+STEP/2,188)}Z" fill="${c}" stroke="#f2c14e" stroke-width="1.5"/><text transform="rotate(${a}) translate(0 -162)" text-anchor="middle" dominant-baseline="central">${n}</text><circle cx="${pt(a+STEP/2,193).split(" ")[0]}" cy="${pt(a+STEP/2,193).split(" ")[1]}" r="3" fill="#fff6e8"/>`});
+svg.innerHTML=h+"</g>";
+const rot=document.getElementById("rot");
+const $=id=>document.getElementById(id);
+let timer=0,angle=0,busy=false,drag=null,last=-1;
+const draw=()=>rot.setAttribute("transform",`rotate(${angle})`);
+function spin(dir=1){
+  if(busy)return;busy=true;btn.disabled=true;
+  clearTimeout(timer);
+  let i;do{i=Math.floor(Math.random()*N)}while(i===last);last=i;
+  const from=angle,target=-i*STEP+(Math.random()-.5)*STEP*.6;
+  let delta=((target-from)%360+360)%360;if(dir<0)delta-=360;delta+=dir*360*4;
+  const t0=performance.now(),dur=4500;
+  (function frame(now){
+    const k=Math.min(1,Math.max(0,(now-t0)/dur));
+    angle=from+delta*(1-Math.pow(1-k,3));draw();
+    if(k<1)return requestAnimationFrame(frame);
+    const [icon,text]=WISHES[i];
+    $("icoon").textContent=icon;$("wens").textContent=text.charAt(0).toLowerCase()+text.slice(1);
+    setTimeout(()=>{res.hidden=false;$("stap1").hidden=false;$("stap2").hidden=true;$("verder").focus();timer=setTimeout(photo,5000)},500);
+    busy=false;btn.disabled=false;btn.textContent="Draai!";
+  })(t0);
+}
+function photo(){clearTimeout(timer);$("stap1").hidden=true;$("stap2").hidden=false;$("weer").focus({preventScroll:true})}
+$("verder").addEventListener("click",photo);
+$("weer").addEventListener("click",()=>{res.hidden=true;btn.focus()});
+btn.addEventListener("click",()=>spin());
+const at=e=>{const r=svg.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
+svg.addEventListener("pointerdown",e=>{if(busy)return;drag={a:at(e),moved:0};svg.setPointerCapture(e.pointerId)});
+svg.addEventListener("pointermove",e=>{if(!drag)return;const a=at(e),d=((a-drag.a+540)%360)-180;drag.a=a;drag.moved+=d;angle+=d;draw()});
+svg.addEventListener("pointerup",()=>{if(!drag)return;const m=drag.moved;drag=null;if(Math.abs(m)>15)spin(Math.sign(m))});
+svg.addEventListener("pointercancel",()=>drag=null);
+
+const cv=document.getElementById("snow"),cx=cv.getContext("2d");
+const flakes=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.5,s:.3+Math.random()*.8}));
+(function snow(){
+  if(cv.width!==innerWidth||cv.height!==innerHeight){cv.width=innerWidth;cv.height=innerHeight}
+  cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle="#ffffffaa";
+  for(const f of flakes){f.y=(f.y+f.s/1400)%1;cx.beginPath();cx.arc(f.x*cv.width+Math.sin(f.y*20+f.r)*10,f.y*cv.height,f.r,0,7);cx.fill()}
+  requestAnimationFrame(snow);
+})();
+</script>
+</body>
+</html>
